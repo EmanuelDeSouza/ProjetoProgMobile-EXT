@@ -50,12 +50,59 @@ Se o relé funcionar invertido (liga quando deveria desligar), troque `RELE_ATIV
 
 ⚠️ A parte de 220 V (relé, tomada, HLK-PM01) deve ser montada em caixa fechada, por quem tem experiência em elétrica ou com supervisão.
 
-## Preparar o Arduino IDE
+## Preparar o Arduino IDE 2
 
-1. Placas: instale **esp32 by Espressif Systems** (Gerenciador de Placas).
-2. Bibliotecas (Gerenciador de Bibliotecas): **WiFiManager** (tzapu), **PubSubClient** (Nick O'Leary), **ArduinoJson** (v7) e **DHT sensor library** (Adafruit).
-3. Aponte o *Sketchbook location* (Arquivo → Preferências) para esta pasta `iot/`. Assim o IDE enxerga `libraries/CuidaLarCore` sem copiar nada. Se preferir, copie `libraries/CuidaLarCore` para `Documentos/Arduino/libraries/`.
-4. Abra o sketch, escolha a placa *ESP32 Dev Module* e grave.
+Siga nesta ordem. O sketchbook vem primeiro porque é nele que o IDE instala as bibliotecas: se você trocar o sketchbook depois, as bibliotecas instaladas antes somem para o IDE.
+
+1. **Sketchbook e URL de placas.** Arquivo → Preferências:
+   - *Localização do sketchbook*: a pasta `iot/` deste repo (ex.: `C:\cl\cuidalar\iot`). Assim o IDE enxerga `libraries/CuidaLarCore` sem copiar nada.
+   - *URLs adicionais do Gerenciador de Placas*: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
+   - OK, depois **feche e abra o IDE**.
+2. **Placa.** No Gerenciador de Placas, busque `esp32` e instale **esp32 by Espressif Systems**. Cuidado para não instalar o *Arduino ESP32 Boards*, que é outro pacote. No menu de versões, escolha **3.3.13**. O download é grande e leva alguns minutos.
+   - O 4.0.0 também compila: a CuidaLarCore detecta o mbedTLS 4 e decifra a credencial pela API PSA. Esse caminho ainda não foi testado numa placa, então fique no 3.3.13 até alguém parear com o 4.x.
+3. **Bibliotecas.** No Gerenciador de Bibliotecas, instale estas e confira o autor, porque há forks com o mesmo nome:
+
+   | Buscar | Autor | Versão testada |
+   |---|---|---|
+   | WiFiManager | tzapu | 2.0.17 |
+   | PubSubClient | Nick O'Leary | 2.8 |
+   | ArduinoJson | Benoit Blanchon | 7.4.3 |
+   | DHT sensor library | Adafruit | 1.4.7 (quando perguntar, **Instalar tudo**: traz a Adafruit Unified Sensor) |
+
+   Elas vão para `iot/libraries/`, ao lado da `CuidaLarCore`. O `.gitignore` ignora tudo ali menos a `CuidaLarCore`. Não procure a CuidaLarCore no gerenciador: ela já está na pasta.
+4. **Abrir.** Arquivo → Sketchbook → `central_multissensor` (ou `atuador_tomada`).
+5. **Ferramentas:**
+
+   | Opção | Valor |
+   |---|---|
+   | Placa | esp32 → **ESP32 Dev Module** |
+   | Porta | `COMx` (no Gerenciador de Dispositivos do Windows: *Silicon Labs CP210x*) |
+   | Upload Speed | 921600 (se a gravação falhar, use 115200) |
+   | Erase All Flash Before Sketch Upload | **Disabled**. Com *Enabled*, toda gravação apaga o pareamento |
+   | Partition Scheme | Default 4MB with spiffs (os sketches ocupam 80–84%) |
+
+   O resto fica no padrão.
+6. **Verificar** (✓) e **Carregar** (→). Se travar em `Connecting....____`, segure **BOOT** até aparecer `Writing at 0x...`.
+7. **Monitor Serial** a **115200** e aperte **EN** (reset) na placa para ver os códigos de pareamento desde o início.
+
+Compilação conferida com arduino-cli 1.6.0 (ESP32 Dev Module): os 6 sketches compilam no núcleo 3.3.13 e no 4.0.0, com as versões de biblioteca da tabela.
+
+### Problemas comuns
+
+| Sintoma | O que fazer |
+|---|---|
+| Nenhuma porta COM aparece | Cabo só de carga (causa mais comum): use um cabo USB-C de dados. Se mesmo assim não aparecer, instale o driver *CP210x Universal Windows Driver* da Silicon Labs |
+| `CuidaLarCore.h: No such file or directory` | O sketchbook não é a pasta `iot/`, ou o IDE não foi reaberto depois de trocar |
+| `mbedtls/gcm.h: No such file or directory` | CuidaLarCore antiga com núcleo 4.x: atualize o repo ou volte o núcleo para 3.3.13 |
+| `Adafruit_Sensor.h: No such file or directory` | Instale a *Adafruit Unified Sensor* |
+| `Wrong boot mode detected` ou `Connecting....____` | Segure BOOT durante a gravação |
+| Gravação cai no meio (`timed out`) | Upload Speed 115200 |
+| `Sketch too big` | Partition Scheme → *Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)* |
+| Monitor Serial mostra caracteres estranhos | Velocidade do monitor em 115200 |
+| `Brownout detector was triggered` em loop | A porta USB não dá corrente suficiente: troque de porta ou de cabo, ou use o carregador |
+| `não conectou ao broker ... (estado -2)` | IP ou porta errados no portal, `docker compose` parado, ou firewall bloqueando a porta MQTT |
+| `não conectou ao broker ... (estado 4 ou 5)` | Usuário ou senha de provisionamento diferentes de `api/.env` (veja abaixo) |
+| O portal não mostra os códigos | Toque em **Configure WiFi**: os códigos aparecem nessa página |
 
 Credencial de provisionamento: `libraries/CuidaLarCore/src/CuidaLarConfig.h` (`CUIDALAR_PROVISIONAMENTO_*`) tem de bater com `MQTT_PROVISIONING_*` do `api/.env`. Nenhuma device key vai no código: cada dispositivo recebe a sua no pareamento.
 

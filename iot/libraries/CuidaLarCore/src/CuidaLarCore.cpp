@@ -2,10 +2,23 @@
 
 #include <ArduinoJson.h>
 #include <WiFiManager.h>
+#include <esp_random.h>
 #include <esp_system.h>
+
+// AES-256-GCM da credencial de pareamento.
+// Núcleo ESP32 3.x (mbedTLS 3) tem a API legada mbedtls_gcm_*. O núcleo 4.x (ESP-IDF 6, mbedTLS 4 /
+// TF-PSA-Crypto) tirou essa API do público: lá o caminho é a PSA (psa_aead_decrypt).
+#if __has_include("mbedtls/gcm.h")
 #include "mbedtls/gcm.h"
+#define CUIDALAR_GCM_LEGADO 1
+#else
+#include "psa/crypto.h"
+#define CUIDALAR_GCM_LEGADO 0
+#endif
 
 namespace {
+
+const size_t MAX_CIFRADO = 400;  // bytes da credencial cifrada (JSON pequeno)
 
 const char* NS = "cuidalar";
 
@@ -57,6 +70,39 @@ void piscar(int vezes, int ms) {
 
 /** Chave NVS com índice do dispositivo (ex.: "d0"). Máx. 15 caracteres. */
 String chave(const char* prefixo, uint8_t i) { return String(prefixo) + String((unsigned)i); }
+
+/** AES-256-GCM sem dados associados. Decifra n bytes (n <= MAX_CIFRADO) em `claro`; true só se a tag confere. */
+bool decifrarGcm(const uint8_t chave32[32], const uint8_t iv[12], const uint8_t* cifrado, size_t n,
+                 const uint8_t tag[16], uint8_t* claro) {
+  if (n == 0 || n > MAX_CIFRADO) return false;
+#if CUIDALAR_GCM_LEGADO
+  mbedtls_gcm_context gcm;
+  mbedtls_gcm_init(&gcm);
+  int r = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, chave32, 256);
+  if (r == 0) r = mbedtls_gcm_auth_decrypt(&gcm, n, iv, 12, nullptr, 0, tag, 16, cifrado, claro);
+  mbedtls_gcm_free(&gcm);
+  return r == 0;
+#else
+  if (psa_crypto_init() != PSA_SUCCESS) return false;  // pode ser chamada mais de uma vez
+  psa_key_attributes_t attr = PSA_KEY_ATTRIBUTES_INIT;
+  psa_set_key_type(&attr, PSA_KEY_TYPE_AES);
+  psa_set_key_bits(&attr, 256);
+  psa_set_key_usage_flags(&attr, PSA_KEY_USAGE_DECRYPT);
+  psa_set_key_algorithm(&attr, PSA_ALG_GCM);
+  mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
+  psa_status_t s = psa_import_key(&attr, chave32, 32, &id);
+  psa_reset_key_attributes(&attr);
+  if (s != PSA_SUCCESS) return false;
+  // A PSA espera a tag de 16 bytes logo depois do texto cifrado.
+  uint8_t entrada[MAX_CIFRADO + 16];
+  memcpy(entrada, cifrado, n);
+  memcpy(entrada + n, tag, 16);
+  size_t saiu = 0;
+  s = psa_aead_decrypt(id, PSA_ALG_GCM, iv, 12, nullptr, 0, entrada, n + 16, claro, n, &saiu);
+  psa_destroy_key(id);
+  return s == PSA_SUCCESS && saiu == n;
+#endif
+}
 
 const char* nomeAmigavel(const char* tipo) {
   if (strcmp(tipo, "sensor_presenca") == 0) return "Sensor de presença";
@@ -411,17 +457,12 @@ bool CuidaLarPlaca::_aplicarCredencialCifrada(uint8_t indice, const uint8_t* pay
   const char* dadosHex = msg["dados"] | "";
   const char* tagHex = msg["tag"] | "";
 
-  uint8_t iv[12], tag[16], cifrado[400], claro[401];
+  uint8_t iv[12], tag[16], cifrado[MAX_CIFRADO], claro[MAX_CIFRADO + 1];
   if (bytesDe(ivHex, iv, sizeof(iv)) != 12 || bytesDe(tagHex, tag, sizeof(tag)) != 16) return false;
   int n = bytesDe(dadosHex, cifrado, sizeof(cifrado));
   if (n <= 0) return false;
 
-  mbedtls_gcm_context gcm;
-  mbedtls_gcm_init(&gcm);
-  int r = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, chave32, 256);
-  if (r == 0) r = mbedtls_gcm_auth_decrypt(&gcm, n, iv, sizeof(iv), nullptr, 0, tag, sizeof(tag), cifrado, claro);
-  mbedtls_gcm_free(&gcm);
-  if (r != 0) {
+  if (!decifrarGcm(chave32, iv, cifrado, (size_t)n, tag, claro)) {
     Serial.println("[CuidaLar] credencial não decifrou (não é para este dispositivo).");
     return false;
   }
