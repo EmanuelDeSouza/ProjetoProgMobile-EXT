@@ -448,7 +448,7 @@ A tela não chama a rede direto. O servidor é dono de id, status e estado do di
 
 ### 6.5 Firmware (ESP32)
 
-Fora do escopo deste SPEC (que cobre app + API), mas a referência de contrato para quem escreve o firmware é a seção 6.3: payload de `.../estado` deve ser um JSON pequeno e estável por tipo de dispositivo — `sensor_presenca` `{"presenca": true}`, `sensor_temperatura` `{"temperatura": 23.4, "umidade": 55}`, `sensor_contato` `{"contato": "aberto"|"fechado"}`, `atuador_tomada` `{"tomada": "ligada"|"desligada"}`; `botao_sos` publica em `.../sos` `{"emergencia": true}`. Payload que não segue isso é descartado pelo servidor. Mudança de payload é mudança de contrato — atualizar esta seção no mesmo commit do firmware.
+Fora do escopo deste SPEC (que cobre app + API), mas a referência de contrato para quem escreve o firmware é a seção 6.3: payload de `.../estado` deve ser um JSON pequeno e estável por tipo de dispositivo — `sensor_presenca` `{"presenca": true}`, `sensor_temperatura` `{"temperatura": 23.4, "umidade": 55}`, `sensor_contato` `{"contato": "aberto"|"fechado"}`, `atuador_tomada` `{"tomada": "ligada"|"desligada"}`; `botao_sos` publica em `.../sos` `{"emergencia": true}`. Payload que não segue isso é descartado pelo servidor. Uma mesma placa ESP32 pode hospedar vários dispositivos (ex.: central com presença, porta, temperatura e SOS): cada um tem código de pareamento, credencial MQTT e conexão próprios, então o servidor continua vendo um dispositivo por sensor e este contrato não muda. Mudança de payload é mudança de contrato — atualizar esta seção no mesmo commit do firmware.
 
 ---
 

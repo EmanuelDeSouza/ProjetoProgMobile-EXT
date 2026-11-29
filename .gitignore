@@ -16,6 +16,11 @@ build/
 .expo/
 *.log
 
+# Arduino IDE: com o sketchbook em iot/, o Gerenciador de Bibliotecas instala em iot/libraries/.
+# Só a CuidaLarCore é do projeto.
+iot/libraries/*
+!iot/libraries/CuidaLarCore/
+
 # Docker / Mosquitto volumes
 mosquitto/data/
 mosquitto/log/
