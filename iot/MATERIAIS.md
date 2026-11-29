@@ -7,8 +7,8 @@ Preços no Pix da [UsinaInfo](https://www.usinainfo.com.br), conferidos em 10/11
 | Item | Qtd | Onde vai | Preço Pix (un.) | Link |
 |---|---|---|---|---|
 | ESP32 DevKit V1, 30 pinos, USB-C (CP2102) | 2 | Central + tomada | R$ 68,17 | [link](https://www.usinainfo.com.br/esp32/esp32-wifi-e-bluetooth-com-usb-c-30-pinos-e-cp2102-9114.html) |
-| Sensor de presença PIR HC-SR501 | 1 | Central (GPIO13) | R$ 12,48 | [link](https://www.usinainfo.com.br/sensor-de-movimento/sensor-pir-de-movimento-hc-sr501-100-3-a-7m-2634.html) |
-| Sensor magnético MC-38 (sobrepor, NA) | 1 | Central (GPIO14) | R$ 13,08 | [link](https://www.usinainfo.com.br/outros-sensores/sensor-magnetico-na-de-sobrepor-com-fios-2510.html) |
+| Sensor de presença PIR HC-SR501 | 1 | Central (GPIO18) | R$ 12,48 | [link](https://www.usinainfo.com.br/sensor-de-movimento/sensor-pir-de-movimento-hc-sr501-100-3-a-7m-2634.html) |
+| Sensor magnético MC-38 (sobrepor, NA) | 1 | Central (GPIO19) | R$ 13,08 | [link](https://www.usinainfo.com.br/outros-sensores/sensor-magnetico-na-de-sobrepor-com-fios-2510.html) |
 | Módulo DHT22 / AM2302 | 1 | Central (GPIO4) | R$ 22,69 | [link](https://www.usinainfo.com.br/sensor-de-umidade/modulo-sensor-de-umidade-e-temperatura-am2302-dht22-40-a-80c-4613.html) |
 | Pulsador 16mm R13-507 vermelho (NA, sem trava) | 1 | Central, SOS (GPIO15) | R$ 5,83 | [link](https://www.usinainfo.com.br/interruptores-e-pulsadores/interruptor-pulsador-16mm-r13-507-6a-vermelho-6152.html) |
 | Módulo relé 3,3V 10A, 1 canal, com optoacoplador | 1 | Tomada (GPIO23) | R$ 16,30 | [link](https://www.usinainfo.com.br/rele-arduino/modulo-rele-3v-10a-1-canal-com-optoacoplador-para-esp32-5997.html) |

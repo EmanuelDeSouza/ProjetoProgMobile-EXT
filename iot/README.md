@@ -34,10 +34,12 @@ iot/
 
 | Componente | Ligação |
 |---|---|
-| PIR HC-SR501 | VCC → **VIN (5V)** · GND → GND · OUT → **GPIO13** |
-| Sensor de porta MC-38 (reed) | um fio → **GPIO14** · outro fio → GND (sem resistor: usa pull-up interno) |
+| PIR HC-SR501 | VCC → **VIN (5V)** ou **3V3** · GND → GND · OUT → **GPIO18** |
+| Sensor de porta MC-38 (reed) | um fio → **GPIO19** · outro fio → GND (sem resistor: usa pull-up interno) |
 | DHT22 (módulo) | + → **3V3** · − → GND · OUT → **GPIO4** (se for o sensor solto, sem placa: resistor de 10k entre OUT e 3V3) |
 | Botão de SOS (pulsador NA) | um terminal → **GPIO15** · outro → GND |
+
+Todos os sinais da central ficam na fileira do **3V3** (`D23 D22 TX0 RX0 D21 D19 D18 D5 TX2 RX2 D4 D2 D15 GND 3V3`), então basta acesso a esse lado da placa. O HC-SR501 é especificado para 5 V (VIN, na outra fileira); a maioria funciona também em 3V3 — se o PIR não detectar ou disparar sozinho em 3V3, leve só o VCC dele para o VIN.
 
 **Tomada** (ESP32 próprio):
 

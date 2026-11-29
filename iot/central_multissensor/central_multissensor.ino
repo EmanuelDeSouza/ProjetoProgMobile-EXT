@@ -3,9 +3,10 @@
   Contrato: docs/SPEC.md 6.3. Para o app e para a API, são 4 dispositivos separados
   (cada um com código de pareamento e credencial MQTT próprios).
 
-  Ligações (ESP32 DevKit V1):
-    PIR HC-SR501      VCC→VIN(5V)  GND→GND  OUT→GPIO13        → {"presenca": true|false}
-    Reed MC-38        um fio→GPIO14, outro→GND (pull-up interno) → {"contato": "aberto"|"fechado"}
+  Ligações (ESP32 DevKit V1). Todos os sinais ficam na fileira do 3V3
+  (D23 D22 TX0 RX0 D21 D19 D18 D5 TX2 RX2 D4 D2 D15 GND 3V3):
+    PIR HC-SR501      VCC→VIN(5V) ou 3V3  GND→GND  OUT→GPIO18 → {"presenca": true|false}
+    Reed MC-38        um fio→GPIO19, outro→GND (pull-up interno) → {"contato": "aberto"|"fechado"}
     DHT22 (módulo)    +→3V3  -→GND  OUT→GPIO4                 → {"temperatura": 23.4, "umidade": 55}
     Botão de SOS      um terminal→GPIO15, outro→GND           → .../sos {"emergencia": true}
 
@@ -19,8 +20,8 @@
 
 #define USAR_BOTAO_SOS 1
 
-const int PIN_PIR = 13;
-const int PIN_REED = 14;
+const int PIN_PIR = 18;
+const int PIN_REED = 19;
 const int PIN_DHT = 4;
 const int PIN_BOTAO = 15;
 const int PIN_LED = 2;
