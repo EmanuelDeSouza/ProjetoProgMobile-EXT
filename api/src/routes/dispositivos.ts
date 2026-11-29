@@ -139,7 +139,7 @@ export async function handleListEventosDispositivo(ctx: Contexto): Promise<Respo
       )
     )
     .orderBy(desc(eventosDispositivo.createdAt))
-    .limit(200);
+    .limit(1000); // 7 dias de leitura a cada 15 min = 672
 
   return Response.json(
     eventos.map((e) => ({ id: e.id, tipo: e.tipo, valor: e.valor, createdAt: iso(e.createdAt) }))
